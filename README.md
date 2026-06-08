@@ -194,9 +194,8 @@ aws-document-intelligence-platform/
 | Python | 3.11 or 3.12 | Required if running backend outside Docker |
 | Make | Any | Convenience wrapper around Docker Compose commands |
 
-> **Frontend build note:** The frontend TypeScript build (`npm run build`) requires Node.js 20+.
-> If Node is not installed locally, install it from [nodejs.org](https://nodejs.org) before running
-> `make setup-frontend` or the frontend Docker image build.
+> **Frontend build verified** with Node.js 26 / npm 11. TypeScript compiles cleanly with zero errors.
+> Node.js 20+ is required — install from [nodejs.org](https://nodejs.org) or via `brew install node`.
 
 ### Option A — Full stack with Docker Compose (recommended)
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  FileText, Upload, CheckCircle, Clock, AlertCircle, BarChart3,
+  FileText, Upload, CheckCircle, Clock, BarChart3,
 } from 'lucide-react'
 import { documentsApi } from '../../services/api'
 import type { DocumentListItem, DocumentStats } from '../../types'
