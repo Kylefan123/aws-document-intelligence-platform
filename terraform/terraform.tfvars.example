@@ -1,0 +1,8 @@
+aws_region             = "us-east-1"
+environment            = "development"
+project_name           = "doc-intelligence"
+s3_bucket_name         = "your-unique-doc-intelligence-bucket-name"
+lambda_memory_mb       = 512
+lambda_timeout_seconds = 300
+api_base_url           = "https://your-api-domain.com"
+worker_api_key         = "generate-a-secure-random-key"
