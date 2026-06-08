@@ -1,6 +1,3 @@
-import pytest
-
-
 def test_register_new_user(client):
     response = client.post("/api/v1/auth/register", json={
         "email": "newuser@example.com",

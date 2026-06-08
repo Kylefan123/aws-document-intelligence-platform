@@ -1,10 +1,16 @@
+from __future__ import annotations
+
 from datetime import datetime, timezone
 from enum import Enum as PyEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class DocumentStatus(str, PyEnum):
@@ -47,4 +53,4 @@ class Document(Base):
     )
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    owner: Mapped["User"] = relationship("User", back_populates="documents")  # noqa: F821
+    owner: Mapped[User] = relationship("User", back_populates="documents")

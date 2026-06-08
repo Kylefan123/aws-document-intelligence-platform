@@ -1,5 +1,3 @@
-import pytest
-
 from app.services.document_processor import ProcessingResult, process_text
 
 

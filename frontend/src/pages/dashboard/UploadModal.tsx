@@ -6,6 +6,13 @@ import { formatBytes } from '../../utils/format'
 const ALLOWED = ['pdf', 'docx', 'txt', 'png', 'jpg', 'jpeg']
 const MAX_MB = 50
 
+function validate(f: File): string | null {
+  const ext = f.name.split('.').pop()?.toLowerCase() ?? ''
+  if (!ALLOWED.includes(ext)) return `File type .${ext} is not supported.`
+  if (f.size > MAX_MB * 1024 * 1024) return `File exceeds ${MAX_MB} MB limit.`
+  return null
+}
+
 interface Props {
   onClose: () => void
   onSuccess: () => void
@@ -20,26 +27,19 @@ export function UploadModal({ onClose, onSuccess }: Props) {
   const [progress, setProgress] = useState(0)
   const [errorMsg, setErrorMsg] = useState('')
 
-  const validate = (f: File): string | null => {
-    const ext = f.name.split('.').pop()?.toLowerCase() ?? ''
-    if (!ALLOWED.includes(ext)) return `File type .${ext} is not supported.`
-    if (f.size > MAX_MB * 1024 * 1024) return `File exceeds ${MAX_MB} MB limit.`
-    return null
-  }
-
-  const selectFile = (f: File) => {
+  const selectFile = useCallback((f: File) => {
     const err = validate(f)
     if (err) { setErrorMsg(err); return }
     setFile(f)
     setErrorMsg('')
-  }
+  }, [])
 
   const onDrop = useCallback((e: DragEvent) => {
     e.preventDefault()
     setDragOver(false)
     const f = e.dataTransfer.files[0]
     if (f) selectFile(f)
-  }, [])
+  }, [selectFile])
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]

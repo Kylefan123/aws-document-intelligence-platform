@@ -1,9 +1,15 @@
+from __future__ import annotations
+
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.document import Document
 
 
 class User(Base):
@@ -19,6 +25,6 @@ class User(Base):
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
 
-    documents: Mapped[list["Document"]] = relationship(  # noqa: F821
+    documents: Mapped[list[Document]] = relationship(
         "Document", back_populates="owner", cascade="all, delete-orphan"
     )
