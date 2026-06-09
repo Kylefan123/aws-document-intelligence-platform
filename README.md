@@ -421,25 +421,56 @@ MIT © Kyle Theodore — see [LICENSE](LICENSE) for details.
 
 # AWS Document Intelligence Platform
 
-> Full-stack document processing platform that lets users register, upload files, store documents in S3-compatible object storage, process them asynchronously, and view extracted text, metadata, summaries, and document status in a clean React dashboard.
+> Upload documents, store them in S3-compatible object storage, process them asynchronously with a Lambda-compatible worker, and explore extracted text and metadata through a clean React dashboard.
 
-![CI](https://github.com/Kylefan123/aws-document-intelligence-platform/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
-![React](https://img.shields.io/badge/React-18-61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC)
-![License](https://img.shields.io/badge/License-MIT-green)
+[![CI](https://github.com/Kylefan123/aws-document-intelligence-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Kylefan123/aws-document-intelligence-platform/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python\&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi\&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react\&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript\&logoColor=white)
+![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform\&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+---
+
+## Table of Contents
+
+* [Overview](#overview)
+* [What This Demonstrates](#what-this-demonstrates)
+* [Architecture](#architecture)
+* [Features](#features)
+* [Tech Stack](#tech-stack)
+* [Project Structure](#project-structure)
+* [Local Setup](#local-setup)
+* [API Documentation](#api-documentation)
+* [Running Tests](#running-tests)
+* [Docker Commands](#docker-commands)
+* [AWS Deployment Notes](#aws-deployment-notes)
+* [Environment Variables](#environment-variables)
+* [Screenshots](#screenshots)
+* [Resume Bullet Points](#resume-bullet-points)
+* [Future Improvements](#future-improvements)
+* [Security Notes](#security-notes)
+* [License](#license)
 
 ---
 
 ## Overview
 
-**DocIntel** is a production-style cloud application built to demonstrate full-stack software engineering, cloud architecture, asynchronous processing, infrastructure-as-code, and CI/CD.
+**AWS Document Intelligence Platform** is a production-style, full-stack cloud application that demonstrates backend engineering, frontend development, cloud architecture, asynchronous processing, infrastructure-as-code, and CI/CD.
 
-Users can create an account, log in, upload documents, and monitor processing status from a web dashboard. Uploaded files are stored in S3-compatible storage, processed by a Lambda-compatible worker, and displayed with extracted text, word count, metadata, summary, and download/delete actions.
+Users can register, log in, upload documents, and view processing results through a React dashboard. Uploaded files are stored in S3-compatible object storage, processed asynchronously, and displayed with extracted text, word count, metadata, summaries, and document status.
 
-For local development, the project uses **Docker Compose** to run PostgreSQL, FastAPI, React, and LocalStack. LocalStack emulates AWS S3 locally, so the app can be developed and tested without a real AWS account. For production-style deployment, Terraform defines AWS resources including S3, IAM, Lambda, and CloudWatch.
+For local development, the project runs through **Docker Compose** with:
+
+* React frontend
+* FastAPI backend
+* PostgreSQL database
+* LocalStack for local S3 emulation
+
+For cloud infrastructure, the repository includes **Terraform** definitions for AWS resources such as S3, IAM, Lambda, and CloudWatch.
+
+This project is AWS-ready, but it does not claim to be live-deployed to AWS unless a production deployment URL is added.
 
 ---
 
@@ -447,54 +478,16 @@ For local development, the project uses **Docker Compose** to run PostgreSQL, Fa
 
 This project demonstrates:
 
-* Full-stack application development with **React, TypeScript, FastAPI, and PostgreSQL**
-* Secure authentication using **JWT tokens and hashed passwords**
-* Document upload, validation, storage, and processing workflows
-* S3-compatible object storage using **LocalStack locally** and **AWS S3 in production architecture**
-* Asynchronous document processing through a local background worker and Lambda-compatible worker design
+* Full-stack engineering with **React, TypeScript, FastAPI, and PostgreSQL**
+* Secure authentication using **JWT tokens and password hashing**
+* File upload, validation, storage, processing, and retrieval workflows
+* S3-compatible document storage using **LocalStack locally**
+* Lambda-compatible document processing architecture
+* Dockerized local development across multiple services
 * Infrastructure-as-code using **Terraform**
-* Dockerized local development with multiple services
-* CI/CD using **GitHub Actions**
-* Backend testing, frontend builds, linting, type checking, and security scanning
-* Clean, recruiter-friendly product UI with dashboard, upload modal, and document detail views
-
----
-
-## Screenshots
-
-> Add sanitized screenshots to the `screenshots/` folder using the filenames below. Do not include personal documents, real resumes, private emails, or school documents in public screenshots.
-
-### Login Page
-
-![Login Page](screenshots/login.png)
-
-### Create Account Page
-
-![Create Account Page](screenshots/create-account.png)
-
-### Dashboard
-
-![Dashboard](screenshots/dashboard.png)
-
-### Upload Modal
-
-![Upload Modal](screenshots/upload-modal.png)
-
-### Document Detail Page
-
-![Document Detail](screenshots/document-detail.png)
-
-### FastAPI Swagger Docs
-
-![API Docs](screenshots/api-docs.png)
-
-### Docker Compose Services
-
-![Docker Containers](screenshots/docker-containers.png)
-
-### GitHub Actions CI
-
-![GitHub Actions](screenshots/github-actions.png)
+* Automated CI/CD with **GitHub Actions**
+* Backend tests, frontend build validation, linting, type checking, and security scanning
+* Clean SaaS-style product UI with dashboard, upload modal, and document detail pages
 
 ---
 
@@ -503,74 +496,60 @@ This project demonstrates:
 ```mermaid
 graph TD
     User["User Browser"] --> Frontend["React + TypeScript Frontend"]
-    Frontend --> API["FastAPI Backend"]
+    Frontend --> Backend["FastAPI Backend"]
 
-    API --> Auth["JWT Auth + Password Hashing"]
-    API --> DB[("PostgreSQL Database")]
-    API --> Storage["S3-Compatible Object Storage"]
-    API --> Processor["Async Document Processor"]
+    Backend --> Auth["JWT Authentication"]
+    Backend --> DB[("PostgreSQL Database")]
+    Backend --> Storage["S3-Compatible Object Storage"]
+    Backend --> Worker["Document Processor"]
 
-    Processor --> Storage
-    Processor --> DB
+    Worker --> Storage
+    Worker --> DB
 
-    subgraph LocalDev["Local Development"]
+    subgraph Local_Development["Local Development"]
         Docker["Docker Compose"]
-        LocalStack["LocalStack S3 Mock"]
-        Docker --> DB
-        Docker --> API
+        LocalStack["LocalStack S3"]
         Docker --> Frontend
+        Docker --> Backend
+        Docker --> DB
         Docker --> LocalStack
         Storage --> LocalStack
     end
 
-    subgraph AWSReady["AWS Deployment Architecture"]
+    subgraph AWS_Ready_Architecture["AWS-Ready Architecture"]
         S3["AWS S3"]
         Lambda["AWS Lambda Worker"]
-        CloudWatch["CloudWatch Logs"]
         IAM["IAM Roles + Policies"]
+        CloudWatch["CloudWatch Logs"]
         Terraform["Terraform IaC"]
         Terraform --> S3
         Terraform --> Lambda
-        Terraform --> CloudWatch
         Terraform --> IAM
+        Terraform --> CloudWatch
     end
 ```
 
 ---
 
-## Request Flow
-
-| Step | What Happens                                                             |
-| ---- | ------------------------------------------------------------------------ |
-| 1    | User registers or logs in and receives a JWT                             |
-| 2    | User uploads a document through the React dashboard                      |
-| 3    | FastAPI validates file type and size                                     |
-| 4    | File is stored in S3-compatible object storage                           |
-| 5    | A database record is created with `pending` status                       |
-| 6    | A local worker or Lambda-compatible processor extracts text and metadata |
-| 7    | Document status updates to `completed` or `failed`                       |
-| 8    | Frontend polls the API and displays updated results                      |
-
----
-
 ## Features
 
-| Feature                | Description                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| User Authentication    | Register/login with JWT-based auth and hashed passwords                               |
-| Document Upload        | Upload PDF, DOCX, TXT, PNG, JPG, and JPEG files                                       |
-| File Validation        | Enforces supported file types and upload size limits                                  |
-| Dashboard              | Shows total documents, completed documents, processing count, and total words         |
-| Document Status        | Tracks pending, processing, completed, and failed states                              |
-| Text Extraction        | Extracts text from supported documents                                                |
-| Metadata Extraction    | Tracks file size, word count, language, upload date, and processed date               |
-| Document Detail View   | Shows summary, extracted text, metadata, download, and delete actions                 |
-| S3-Compatible Storage  | Uses LocalStack locally and AWS S3 in production architecture                         |
-| Async Processing       | Uses a local background worker in development and Lambda-compatible worker logic      |
-| API Documentation      | Interactive FastAPI Swagger docs at `/docs`                                           |
-| Dockerized Development | Runs frontend, backend, database, and LocalStack through Docker Compose               |
-| Infrastructure-as-Code | Terraform definitions for AWS S3, IAM, Lambda, and CloudWatch                         |
-| CI/CD                  | GitHub Actions pipeline for backend tests, frontend build, linting, and security scan |
+| Feature                  | Description                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| User Authentication      | Register and log in with JWT-based authentication                                  |
+| Password Security        | Passwords are hashed before storage                                                |
+| Document Upload          | Upload PDF, DOCX, TXT, PNG, JPG, and JPEG files                                    |
+| File Validation          | Enforces supported file types and upload size limits                               |
+| Dashboard                | Shows total documents, completed documents, processing count, and total word count |
+| Document Status Tracking | Tracks pending, processing, completed, and failed states                           |
+| Text Extraction          | Extracts text from supported document formats                                      |
+| Metadata Extraction      | Tracks file size, word count, language, upload date, and processed date            |
+| Document Detail View     | Displays summary, extracted text, metadata, download, and delete actions           |
+| S3-Compatible Storage    | Uses LocalStack locally and AWS S3 architecture for production deployment          |
+| Async Processing         | Uses local background processing and Lambda-compatible worker logic                |
+| API Documentation        | FastAPI Swagger docs available at `/docs`                                          |
+| Dockerized Development   | Runs frontend, backend, database, and LocalStack through Docker Compose            |
+| Infrastructure-as-Code   | Terraform definitions for S3, IAM, Lambda, and CloudWatch                          |
+| CI/CD                    | GitHub Actions pipeline for tests, linting, frontend build, and security scan      |
 
 ---
 
@@ -583,7 +562,7 @@ graph TD
 | Authentication  | JWT, bcrypt/passlib                                           |
 | Database        | PostgreSQL 16 for development, SQLite in-memory for tests     |
 | Object Storage  | AWS S3 architecture, LocalStack for local S3 emulation        |
-| Worker          | Lambda-compatible Python worker, local background processing  |
+| Worker          | Lambda-compatible Python worker, local background processor   |
 | Infrastructure  | Terraform                                                     |
 | Containers      | Docker, Docker Compose                                        |
 | Testing         | pytest, pytest-cov, httpx TestClient                          |
@@ -652,40 +631,52 @@ aws-document-intelligence-platform/
 
 ### Prerequisites
 
-| Tool                | Purpose                                               |
-| ------------------- | ----------------------------------------------------- |
-| Docker Desktop      | Runs the local full-stack environment                 |
-| Node.js 20+         | Required for frontend development/builds              |
-| Python 3.11 or 3.12 | Required for local backend scripts and tests          |
-| Make                | Convenience commands for Docker, tests, and Terraform |
-| Git                 | Clone and version control                             |
+Install the following:
+
+| Tool                | Purpose                         |
+| ------------------- | ------------------------------- |
+| Docker Desktop      | Runs the full local stack       |
+| Node.js 20+         | Frontend development and builds |
+| Python 3.11 or 3.12 | Backend scripts and tests       |
+| Make                | Convenience commands            |
+| Git                 | Version control                 |
 
 ---
 
-## Run the Full Stack Locally
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Kylefan123/aws-document-intelligence-platform.git
 cd aws-document-intelligence-platform
 ```
 
-Copy the environment file:
+---
+
+### 2. Create the Environment File
 
 ```bash
 cp .env.example .env
 ```
 
-Start Docker Desktop, then run:
+The default values in `.env.example` are enough for local Docker development.
+
+---
+
+### 3. Start Docker Desktop
+
+Open Docker Desktop and wait until the engine is running.
+
+---
+
+### 4. Start the Full Stack
 
 ```bash
 make dev
 ```
 
-This starts:
+This starts the full Docker Compose environment:
 
-| Service     | URL                          |
+| Service     | Local URL                    |
 | ----------- | ---------------------------- |
 | Frontend    | `http://localhost:5173`      |
 | Backend API | `http://localhost:8000`      |
@@ -693,11 +684,11 @@ This starts:
 | LocalStack  | `http://localhost:4566`      |
 | PostgreSQL  | `localhost:5432`             |
 
-Keep this terminal running. It shows the live logs for the Docker Compose stack.
+Keep this terminal open because it displays the live Docker logs.
 
 ---
 
-## Run Database Migrations
+### 5. Run Database Migrations
 
 Open a second terminal tab from the project root and run:
 
@@ -707,11 +698,11 @@ make migrate
 
 ---
 
-## Optional: Load Sample Data
+### 6. Optional: Load Sample Data
 
-You can either create an account manually in the UI or load demo users/documents.
+You can either create an account manually in the UI or load sample users and documents.
 
-To load sample data from the project root:
+From the project root:
 
 ```bash
 cd backend
@@ -722,14 +713,14 @@ cd ..
 backend/.venv/bin/python scripts/seed_data.py
 ```
 
-Demo login:
+Demo account:
 
 ```text
 Email: alice@example.com
 Password: password123
 ```
 
-Second demo user:
+Second demo account:
 
 ```text
 Email: bob@example.com
@@ -738,23 +729,25 @@ Password: password123
 
 ---
 
-## Create Your Own Local Account
+### 7. Open the Application
 
-You can also use the UI:
+Frontend:
 
-1. Open `http://localhost:5173`
-2. Click **Create one**
-3. Register with a demo email such as `demo@example.com`
-4. Upload a sample PDF, TXT, DOCX, PNG, or JPG
-5. View the extracted text and document metadata
+```text
+http://localhost:5173
+```
 
-For public screenshots, use fake/demo documents only.
+Backend Swagger docs:
+
+```text
+http://localhost:8000/docs
+```
 
 ---
 
-## API Docs
+## API Documentation
 
-FastAPI automatically exposes Swagger documentation at:
+FastAPI automatically generates interactive Swagger documentation at:
 
 ```text
 http://localhost:8000/docs
@@ -768,11 +761,26 @@ The API includes endpoints for:
 | Documents | Upload, list, stats, detail, delete, download URL |
 | Health    | Health check                                      |
 
+Example API groups:
+
+```text
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+GET    /api/v1/auth/me
+POST   /api/v1/documents/upload
+GET    /api/v1/documents/
+GET    /api/v1/documents/stats
+GET    /api/v1/documents/{document_id}
+DELETE /api/v1/documents/{document_id}
+GET    /api/v1/documents/{document_id}/download-url
+GET    /health
+```
+
 ---
 
 ## Running Tests
 
-Backend tests use SQLite in-memory and mocked services, so they do not require a running PostgreSQL database or AWS account.
+Backend tests use SQLite in-memory and mocked services, so they do not require a running AWS account.
 
 ```bash
 cd backend
@@ -782,7 +790,7 @@ pip install -r requirements-dev.txt
 pytest tests/ -v
 ```
 
-Run with coverage:
+Run tests with coverage:
 
 ```bash
 pytest tests/ -v --cov=app --cov-report=term-missing
@@ -819,7 +827,7 @@ Start the full stack:
 make dev
 ```
 
-Start in detached mode:
+Start services in detached mode:
 
 ```bash
 make up
@@ -831,7 +839,7 @@ Stop services:
 make down
 ```
 
-View service status:
+View running services:
 
 ```bash
 docker compose ps
@@ -843,38 +851,11 @@ View backend logs:
 docker compose logs backend --tail=100
 ```
 
-Clean Docker containers and volumes:
+Clean containers and volumes:
 
 ```bash
 make clean-docker
 ```
-
----
-
-## Environment Variables
-
-The project uses `.env.example` as a template.
-
-Important variables:
-
-| Variable                | Purpose                                  |
-| ----------------------- | ---------------------------------------- |
-| `APP_ENV`               | Development or production environment    |
-| `APP_SECRET_KEY`        | App secret key                           |
-| `DATABASE_URL`          | SQLAlchemy database URL                  |
-| `POSTGRES_USER`         | PostgreSQL username                      |
-| `POSTGRES_PASSWORD`     | PostgreSQL password                      |
-| `POSTGRES_DB`           | PostgreSQL database name                 |
-| `JWT_SECRET_KEY`        | Secret used for JWT signing              |
-| `AWS_ACCESS_KEY_ID`     | AWS access key or LocalStack placeholder |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret or LocalStack placeholder     |
-| `AWS_DEFAULT_REGION`    | AWS region                               |
-| `AWS_S3_BUCKET_NAME`    | S3 bucket name                           |
-| `LAMBDA_FUNCTION_NAME`  | Lambda worker name                       |
-| `USE_LOCAL_WORKER`      | Enables local background processing      |
-| `VITE_API_BASE_URL`     | Frontend API base URL                    |
-
-For local development, the default `.env.example` values are enough to run the app with Docker Compose.
 
 ---
 
@@ -892,7 +873,7 @@ Terraform covers:
 * CloudWatch logs
 * S3-to-Lambda event configuration
 
-Important: this project is **AWS-ready**, but this repository does not claim to be currently deployed to AWS unless a live deployment URL is added.
+Important: this repository is **AWS-ready**, but it does not claim to be currently deployed to AWS unless a live deployment URL is added.
 
 Do not run Terraform deployment commands unless you are ready to create real AWS resources and review possible costs.
 
@@ -931,28 +912,80 @@ make terraform-destroy
 | Backend        | FastAPI container           | API service deployment                 |
 | Database       | PostgreSQL Docker container | Managed PostgreSQL or equivalent       |
 | Object Storage | LocalStack S3 mock          | AWS S3                                 |
-| Worker         | Local background thread     | AWS Lambda-compatible worker           |
+| Worker         | Local background processor  | AWS Lambda-compatible worker           |
 | Infrastructure | Docker Compose              | Terraform                              |
 | Logs           | Docker logs                 | CloudWatch logs                        |
 
 ---
 
-## CI/CD
+## Environment Variables
 
-The GitHub Actions pipeline validates the project through:
+The project uses `.env.example` as a template.
 
-* Backend linting with ruff
-* Backend type checking with mypy
-* Backend tests with pytest
-* Frontend install and build
-* Frontend linting
-* Security scan
+Important variables:
 
-This gives the repository a professional baseline for automated quality checks.
+| Variable                | Purpose                                  |
+| ----------------------- | ---------------------------------------- |
+| `APP_ENV`               | Development or production environment    |
+| `APP_SECRET_KEY`        | Application secret key                   |
+| `DATABASE_URL`          | SQLAlchemy database URL                  |
+| `POSTGRES_USER`         | PostgreSQL username                      |
+| `POSTGRES_PASSWORD`     | PostgreSQL password                      |
+| `POSTGRES_DB`           | PostgreSQL database name                 |
+| `JWT_SECRET_KEY`        | Secret used for JWT signing              |
+| `AWS_ACCESS_KEY_ID`     | AWS access key or LocalStack placeholder |
+| `AWS_SECRET_ACCESS_KEY` | AWS secret key or LocalStack placeholder |
+| `AWS_DEFAULT_REGION`    | AWS region                               |
+| `AWS_S3_BUCKET_NAME`    | S3 bucket name                           |
+| `LAMBDA_FUNCTION_NAME`  | Lambda worker name                       |
+| `USE_LOCAL_WORKER`      | Enables local background processing      |
+| `VITE_API_BASE_URL`     | Frontend API base URL                    |
+
+For local development, the default `.env.example` values are enough to run the app with Docker Compose.
 
 ---
 
-## Example Resume Bullets
+## Screenshots
+
+Add screenshots to the `screenshots/` folder using the filenames below.
+
+For public screenshots, use demo accounts and fake documents only. Do not include real resumes, private emails, school documents, transcripts, or personal information.
+
+### Login Page
+
+![Login Page](screenshots/login.png)
+
+### Create Account Page
+
+![Create Account Page](screenshots/create-account.png)
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Upload Modal
+
+![Upload Modal](screenshots/upload-modal.png)
+
+### Document Detail Page
+
+![Document Detail](screenshots/document-detail.png)
+
+### FastAPI Swagger Docs
+
+![API Docs](screenshots/api-docs.png)
+
+### Docker Desktop Containers
+
+![Docker Containers](screenshots/docker-containers.png)
+
+### GitHub Actions CI
+
+![GitHub Actions](screenshots/github-actions.png)
+
+---
+
+## Resume Bullet Points
 
 * Built a full-stack document intelligence platform using React, TypeScript, FastAPI, PostgreSQL, Docker, and S3-compatible object storage to support document upload, asynchronous processing, metadata extraction, and dashboard visualization.
 * Designed a cloud-ready architecture with LocalStack-based S3 emulation, Lambda-compatible document processing, Terraform infrastructure definitions, and GitHub Actions CI/CD.
@@ -962,18 +995,18 @@ This gives the repository a professional baseline for automated quality checks.
 
 ## Future Improvements
 
-Planned or possible improvements:
+Planned improvements include:
 
 * Deploy frontend and backend to a live cloud environment
 * Add OCR support for scanned PDFs and images
-* Add role-based access control
 * Add document search and filtering
+* Add role-based access control
+* Add pagination for large document collections
+* Add presigned upload support directly from the browser
 * Add background job queue with Celery, Redis, or SQS
 * Add production database hosting
-* Add observability dashboards and structured logging
-* Add presigned upload support directly from the browser
-* Add document classification and entity extraction
-* Add pagination for large document collections
+* Add structured logging and observability dashboards
+* Add document classification and named entity extraction
 
 ---
 
@@ -1003,4 +1036,5 @@ Production deployments should additionally use:
 ## License
 
 This project is licensed under the MIT License.
+
 
